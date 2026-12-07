@@ -19,6 +19,9 @@ Contains a sample Node.js project implementing an HTTP web/server application
 with the express package [express](https://www.npmjs.com/package/express).
 <!-- markdownlint-enable MD013 -->
 
+The project supports Node.js 24 and 26, and its `package.json` declares
+`engines.node` as `>=24`.
+
 <!--
 # The section below renders the badges displayed at the top of the page
 -->
