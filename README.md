@@ -168,7 +168,8 @@ run `pnpm -r`, so they need `pnpm` on `PATH`: `corepack pnpm run build`
 alone fails there. For Bun, run `bun install --frozen-lockfile`.
 Node.js 25 and later no longer bundle corepack;
 `npm install --global corepack` provides it. CI runs each variant this
-way in `testing.yaml`, and Dependabot keeps their lockfiles current.
+way in `testing.yaml` on Node.js 24 and 26, installing corepack from
+npm on both, and Dependabot keeps their lockfiles current.
 
 The root project's test glob, its coverage configuration and its npm
 package exclude `variants/`.
