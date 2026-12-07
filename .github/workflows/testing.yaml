@@ -31,7 +31,7 @@ permissions: {}
 jobs:
   ### Install, build and test each package-manager variant ###
   variants:
-    name: "Variant: ${{ matrix.variant }}"
+    name: "Variant: ${{ matrix.variant }} (Node.js ${{ matrix.node }})"
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -39,6 +39,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        node: ['24', '26']
+        variant:
+          - 'yarn-classic'
+          - 'yarn-berry'
+          - 'pnpm'
+          - 'pnpm-workspace'
+          - 'bun'
+        # Each include entry matches one variant above and adds its
+        # settings to that variant's jobs on every Node.js version.
         # 'version' is the tool version that generated the lockfile
         # (see README.md). It is empty where the variant declares
         # packageManager, which corepack then reads instead.
@@ -69,13 +78,11 @@ jobs:
         with:
           persist-credentials: false
 
-      # Node.js 22 bundles corepack, which supplies Yarn and pnpm;
-      # releases from 25 onwards no longer do
       - name: "Set up Node.js"
         # yamllint disable-line rule:line-length
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node }}
           package-manager-cache: false
 
       - name: "Set up Bun"
@@ -84,6 +91,18 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: ${{ matrix.version }}
+
+      # Corepack supplies Yarn and pnpm. Node.js 25 and later no longer
+      # bundle it, so install it from npm on every Node.js version
+      - name: "Install corepack"
+        if: matrix.pm != 'bun'
+        shell: bash
+        # corepack has no dependencies, so its exact version pins the
+        # whole install
+        run: | # zizmor: ignore[adhoc-packages]
+          # Install corepack
+          npm install --global corepack@0.37.0
+          corepack --version
 
       - name: "Install, build and test variant 🧩"
         shell: bash
@@ -119,16 +138,27 @@ jobs:
 
   ### Test the project in this repository ###
   tests:
-    name: "Build/test example project code"
+    name: "Build/test example project code (Node.js ${{ matrix.node }})"
     runs-on: ubuntu-24.04
     permissions:
       contents: read
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24', '26']
     steps:
       - name: "Checkout repository"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: "Set up Node.js"
+        # yamllint disable-line rule:line-length
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
 
       - name: "Build/test node example project 🛠️"
         shell: bash
